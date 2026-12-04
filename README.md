@@ -23,7 +23,7 @@ Mod de Minecraft desarrollado con **Java, Fabric y Minecraft 1.26.3**, como proy
 2. Entrar a la carpeta del proyecto:
 
    ```bash
-   cd ArcaneMod
+   cd NOMBRE_DE_LA_CARPETA
    ```
 
 3. Abrir el proyecto desde la IDE.
