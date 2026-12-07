@@ -17,6 +17,9 @@
 	"entrypoints": {
 		"main": [
 			"com.example.VisualMod"
+		],
+		"client": [
+			"com.example.VisualModClient"
 		]
 	},
 	"mixins": [
