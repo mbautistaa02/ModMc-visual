@@ -6,11 +6,9 @@ Mod de Minecraft desarrollado con **Java, Fabric y Minecraft 1.26.3**, como proy
 
 ## Requisitos
 
-- Java JDK 21.
+- Java JDK 26.
 - Java IDE (Recomendado IntelliJ)
 - Gradle (incluido mediante Gradle Wrapper).
-- Minecraft 1.26.3.
-- Fabric Loader.
 
 ## Instalación
 
