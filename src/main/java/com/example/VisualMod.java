@@ -7,6 +7,11 @@ import com.example.entity.ModEntities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.example.item.ModItems;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.world.level.block.Blocks;
+import com.example.entity.TanquetaSpawner;
+
+
 public class VisualMod implements ModInitializer {
 	public static final String MOD_ID = "visualmod";
 
@@ -22,6 +27,8 @@ public class VisualMod implements ModInitializer {
 		// Proceed with mild caution.
 		ModItems.initialize();
 		ModEntities.initialize();
+
+		TanquetaSpawner.register();
 		LOGGER.info("Hello Fabric world!");
 	}
 
