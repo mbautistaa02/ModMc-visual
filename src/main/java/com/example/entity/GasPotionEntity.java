@@ -13,6 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import com.example.sound.ModSounds;
 
 public class GasPotionEntity extends ThrowableItemProjectile {
 
@@ -38,6 +41,14 @@ public class GasPotionEntity extends ThrowableItemProjectile {
         super.onHit(hitResult);
 
         if (!level().isClientSide()) {
+            level().playSound(
+                    null,
+                    blockPosition(),
+                    ModSounds.GAS_EXPLODE,
+                    SoundSource.NEUTRAL,
+                    1.0F,
+                    1.0F
+            );
             GasEffectCloud cloud = new GasEffectCloud(
                     level(),
                     getX(),
