@@ -1,6 +1,7 @@
 
 package com.example.entity;
 
+import com.example.sound.ModSounds;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -19,11 +20,15 @@ import com.example.item.ModItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.server.level.ServerLevel;
 
 
 
 public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMob {
 
+
+    private int contadorRadio = 0;
+    private int intervaloRadio = 200 + random.nextInt(201);
     public UnidadEnemigaEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
     }
@@ -105,6 +110,8 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
         return super.canAttack(target);
     }
 
+    private boolean sonidoAparicionReproducido = false;
+
     @Override
     public void tick() {
         super.tick();
@@ -112,5 +119,36 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
         if (getTarget() instanceof Player player && jugadorProtegido(player)) {
             setTarget(null);
         }
+
+        if (!level().isClientSide() && !sonidoAparicionReproducido) {
+            playSound(ModSounds.SMAD_APPEARS, 1.0F, 1.0F);
+            sonidoAparicionReproducido = true;
+        }
+
+        if (getTarget() instanceof Player player && jugadorProtegido(player)) {
+            setTarget(null);
+        }
+        if (!level().isClientSide() && isAlive()) {
+            contadorRadio++;
+
+            if (contadorRadio >= intervaloRadio) {
+                playSound(ModSounds.SMAD_TALKS, 0.4F, 1.0F);
+
+                contadorRadio = 0;
+                intervaloRadio = 200 + random.nextInt(201);
+            }
+        }
     }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource damageSource) {
+        if (!level().isClientSide()) {
+            playSound(ModSounds.SMAD_DIES, 1.0F, 1.0F);
+        }
+
+        super.die(damageSource);
+    }
+
+
+
 }

@@ -10,6 +10,7 @@ import com.example.item.ModItems;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.world.level.block.Blocks;
 import com.example.entity.TanquetaSpawner;
+import com.example.sound.ModSounds;
 
 
 public class VisualMod implements ModInitializer {
@@ -27,6 +28,7 @@ public class VisualMod implements ModInitializer {
 		// Proceed with mild caution.
 		ModItems.initialize();
 		ModEntities.initialize();
+		ModSounds.initialize();
 
 		TanquetaSpawner.register();
 		LOGGER.info("Hello Fabric world!");

@@ -1,11 +1,18 @@
 
 package com.example.entity;
 
+import com.example.sound.ModSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import com.example.sound.ModSounds;
+
+import static net.fabricmc.fabric.api.networking.v1.PlayerLookup.level;
+import static net.minecraft.world.level.block.entity.BeaconBlockEntity.playSound;
 
 public class TanquetaSpawner {
 
@@ -61,8 +68,18 @@ public class TanquetaSpawner {
 
         level.addFreshEntity(tanqueta);
 
+        level.playSound(
+                null,
+                pumpkinPos,
+                ModSounds.TROPEL_ALARM,
+                SoundSource.BLOCKS,
+                1.0F,
+                1.0F
+        );
+
         level.removeBlock(pumpkinPos, false);
         level.removeBlock(redstonePos, false);
         level.removeBlock(ironPos, false);
     }
+
 }

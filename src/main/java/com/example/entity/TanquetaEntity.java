@@ -1,5 +1,7 @@
 package com.example.entity;
 
+import com.example.sound.ModSounds;
+import net.minecraft.server.level.ServerLevel;
 import java.util.EnumSet;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.sounds.SoundSource;
 
 public class TanquetaEntity extends PathfinderMob {
 
@@ -139,6 +142,42 @@ public class TanquetaEntity extends PathfinderMob {
             getLookControl().setLookAt(jugador);
             getNavigation().moveTo(jugador, 1.0);
         }
+    @Override
+    protected void actuallyHurt(
+            ServerLevel serverLevel,
+            net.minecraft.world.damagesource.DamageSource damageSource,
+            float damage
+    ) {
+        super.actuallyHurt(serverLevel, damageSource, damage);
+
+        level().playSound(
+                this,
+                blockPosition(),
+                ModSounds.TANK_HIT,
+                SoundSource.HOSTILE,
+                0.5F,
+                1.0F
+        );
+
+
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource damageSource) {
+        if (!level().isClientSide()) {
+            level().playSound(
+                    this,
+                    blockPosition(),
+                    ModSounds.TANK_DIES,
+                    SoundSource.HOSTILE,
+                    1.0F,
+                    1.0F
+            );
+        }
+
+        super.die(damageSource);
+    }
+}
 
         @Override
         public void stop() {

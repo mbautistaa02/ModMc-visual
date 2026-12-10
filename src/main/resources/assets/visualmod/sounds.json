@@ -1,0 +1,37 @@
+{
+  "gas_explode": {
+    "sounds": [
+      "visualmod:explode"
+    ]
+  },
+  "tropel_alarm": {
+    "sounds": [
+      "visualmod:alarm"
+    ]
+  },
+  "smad_dies": {
+    "sounds": [
+      "visualmod:dies"
+    ]
+  },
+  "smad_appears": {
+    "sounds": [
+      "visualmod:appears"
+    ]
+  },
+  "tank_hit": {
+    "sounds": [
+      "visualmod:hit"
+    ]
+  },
+  "smad_talks": {
+    "sounds": [
+      "visualmod:talks"
+    ]
+  },
+  "tank_dies": {
+    "sounds": [
+      "visualmod:win"
+    ]
+  }
+}
