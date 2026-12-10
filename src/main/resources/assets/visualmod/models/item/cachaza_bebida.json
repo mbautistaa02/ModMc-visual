@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "visualmod:item/cachaza_bebida"
+  }
+}

@@ -1,34 +1,34 @@
-
 package com.example.entity;
 
+import com.example.item.ModItems;
 import com.example.sound.ModSounds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
-
-import net.minecraft.world.entity.LivingEntity;
-import com.example.item.ModItems;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.server.level.ServerLevel;
-
-
+import net.minecraft.world.level.block.CampfireBlock;
 
 public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMob {
 
-
     private int contadorRadio = 0;
     private int intervaloRadio = 200 + random.nextInt(201);
+    private boolean sonidoAparicionReproducido = false;
+
     public UnidadEnemigaEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
     }
@@ -52,6 +52,7 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
                 new NearestAttackableTargetGoal<>(this, Player.class, true)
         );
     }
+
     @Override
     public void performRangedAttack(LivingEntity target, float velocity) {
         if (level().isClientSide()) {
@@ -71,7 +72,6 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
         double dx = target.getX() - getX();
         double dy = target.getY(0.5) - potion.getY();
         double dz = target.getZ() - getZ();
-
         double horizontalDistance = Math.sqrt(dx * dx + dz * dz);
 
         potion.shoot(
@@ -84,6 +84,7 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
 
         level().addFreshEntity(potion);
     }
+
     private boolean jugadorProtegido(Player player) {
         BlockPos center = player.blockPosition();
 
@@ -94,13 +95,14 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
             var state = level().getBlockState(pos);
 
             if ((state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE))
-                    && state.getValue(net.minecraft.world.level.block.CampfireBlock.LIT)) {
+                    && state.getValue(CampfireBlock.LIT)) {
                 return true;
             }
         }
 
         return false;
     }
+
     @Override
     public boolean canAttack(LivingEntity target) {
         if (target instanceof Player player && jugadorProtegido(player)) {
@@ -110,7 +112,13 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
         return super.canAttack(target);
     }
 
-    private boolean sonidoAparicionReproducido = false;
+    @Override
+    public boolean canBeAffected(MobEffectInstance effectInstance) {
+        if (effectInstance.is(MobEffects.SLOWNESS) || effectInstance.is(MobEffects.BLINDNESS)) {
+            return false;
+        }
+        return super.canBeAffected(effectInstance);
+    }
 
     @Override
     public void tick() {
@@ -125,9 +133,6 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
             sonidoAparicionReproducido = true;
         }
 
-        if (getTarget() instanceof Player player && jugadorProtegido(player)) {
-            setTarget(null);
-        }
         if (!level().isClientSide() && isAlive()) {
             contadorRadio++;
 
@@ -141,14 +146,11 @@ public class UnidadEnemigaEntity extends PathfinderMob implements RangedAttackMo
     }
 
     @Override
-    public void die(net.minecraft.world.damagesource.DamageSource damageSource) {
+    public void die(DamageSource damageSource) {
         if (!level().isClientSide()) {
             playSound(ModSounds.SMAD_DIES, 1.0F, 1.0F);
         }
 
         super.die(damageSource);
     }
-
-
-
 }
