@@ -1,5 +1,6 @@
 package com.example.entity;
 
+import com.example.item.ModItems;
 import com.example.sound.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.network.chat.Component;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class TanquetaEntity extends PathfinderMob {
@@ -106,8 +108,8 @@ public class TanquetaEntity extends PathfinderMob {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!level().isClientSide()) {
-            level().playSound(
+        if (level() instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(
                     null,
                     blockPosition(),
                     ModSounds.TANK_DIES,
@@ -115,6 +117,8 @@ public class TanquetaEntity extends PathfinderMob {
                     1.0F,
                     1.0F
             );
+
+            this.spawnAtLocation(serverLevel, new ItemStack(ModItems.BOLILLO));
         }
 
         super.die(damageSource);

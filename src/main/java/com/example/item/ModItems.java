@@ -1,6 +1,9 @@
 package com.example.item;
 
 import com.example.VisualMod;
+import com.example.item.BolilloItem;
+import com.example.item.GasPotionItem;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +21,9 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 import java.util.function.Function;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 
 public class ModItems {
 
@@ -49,6 +55,14 @@ public class ModItems {
                             .onConsume(new ApplyStatusEffectsConsumeEffect(
                                     new MobEffectInstance(MobEffects.STRENGTH, 400, 0), 1.0F))
                             .build())
+    public static final ResourceKey<Item> BOLILLO_KEY =
+            ResourceKey.create(Registries.ITEM, VisualMod.id("bolillo"));
+
+    public static final Item BOLILLO =
+            register(
+                    BOLILLO_KEY,
+                    BolilloItem::new,
+                    new Item.Properties().sword(ToolMaterial.IRON, 5.0F, -2.4F)
             );
 
     private static Item register(
@@ -67,5 +81,7 @@ public class ModItems {
 
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS)
                 .register(entries -> entries.accept(CACHAZA_BEBIDA));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
+                .register(entries -> entries.accept(BOLILLO));
     }
 }
