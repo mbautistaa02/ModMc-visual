@@ -39,7 +39,7 @@ public class ModEntities {
                                     TanquetaEntity::new,
                                     MobCategory.CREATURE
                             )
-                            .sized(0.9f, 0.9f)
+                            .sized(4f, 2.7f)
                             .clientTrackingRange(8)
                             .build(TANQUETA_KEY)
             );

@@ -7,6 +7,9 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import org.joml.Matrix4f;
 
 public class TanquetaRenderer extends MobRenderer<TanquetaEntity, TanquetaRenderState, Tanqueta> {
 
@@ -17,7 +20,7 @@ public class TanquetaRenderer extends MobRenderer<TanquetaEntity, TanquetaRender
         super(
                 context,
                 new Tanqueta(context.bakeLayer(LAYER_LOCATION)),
-                0.5f
+                2.5f // Sombra
         );
     }
 
@@ -27,7 +30,20 @@ public class TanquetaRenderer extends MobRenderer<TanquetaEntity, TanquetaRender
     }
 
     @Override
+    public void extractRenderState(TanquetaEntity entity, TanquetaRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.reversing = entity.isReversing();
+    }
+
+    @Override
     public Identifier getTextureLocation(TanquetaRenderState state) {
         return VisualMod.id("textures/entity/tanqueta.png");
+    }
+
+    @Override
+    protected void setupRotations(TanquetaRenderState state, PoseStack poseStack, float bodyRot, float scale) {
+        super.setupRotations(state, poseStack, bodyRot, scale);
+        poseStack.mulPose(new Matrix4f().rotateY((float) Math.PI));
+        poseStack.translate(1F, 0.0F, 0.0F);
     }
 }
