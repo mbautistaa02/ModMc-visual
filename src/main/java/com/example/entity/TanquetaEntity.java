@@ -9,8 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import static net.minecraft.world.level.block.entity.BeaconBlockEntity.playSound;
+import net.minecraft.sounds.SoundSource;
 
 public class TanquetaEntity extends PathfinderMob {
 
@@ -65,6 +64,31 @@ public class TanquetaEntity extends PathfinderMob {
     ) {
         super.actuallyHurt(serverLevel, damageSource, damage);
 
-        playSound(ModSounds.TANK_HIT, 0.5F, 1.0F);
+        level().playSound(
+                this,
+                blockPosition(),
+                ModSounds.TANK_HIT,
+                SoundSource.HOSTILE,
+                0.5F,
+                1.0F
+        );
+
+
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource damageSource) {
+        if (!level().isClientSide()) {
+            level().playSound(
+                    this,
+                    blockPosition(),
+                    ModSounds.TANK_DIES,
+                    SoundSource.HOSTILE,
+                    1.0F,
+                    1.0F
+            );
+        }
+
+        super.die(damageSource);
     }
 }

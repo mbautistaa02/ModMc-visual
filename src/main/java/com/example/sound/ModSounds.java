@@ -20,6 +20,8 @@ public class ModSounds {
 
     public static final SoundEvent SMAD_TALKS = registerSoundEvent("smad_talks");
 
+    public static final SoundEvent TANK_DIES = registerSoundEvent("tank_dies");
+
     private static SoundEvent registerSoundEvent(String name) {
         Identifier id = Identifier.fromNamespaceAndPath(VisualMod.MOD_ID, name);
 

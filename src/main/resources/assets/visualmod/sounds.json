@@ -28,5 +28,10 @@
     "sounds": [
       "visualmod:talks"
     ]
+  },
+  "tank_dies": {
+    "sounds": [
+      "visualmod:win"
+    ]
   }
 }
