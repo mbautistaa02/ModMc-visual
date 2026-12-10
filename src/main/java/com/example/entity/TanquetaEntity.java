@@ -4,6 +4,7 @@ import com.example.item.ModItems;
 import com.example.sound.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,10 +51,11 @@ public class TanquetaEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new RetrocederGoal());
-        this.goalSelector.addGoal(2, new AcercarseGoal());
-        this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.8));
-        this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 10.0F));
+        this.goalSelector.addGoal(1, new EmbestirGoal());
+        this.goalSelector.addGoal(2, new RetrocederGoal());
+        this.goalSelector.addGoal(3, new AcercarseGoal());
+        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
     }
 
     @Override
@@ -144,6 +146,92 @@ public class TanquetaEntity extends PathfinderMob {
         return -Mth.sin(angulo) * dx + Mth.cos(angulo) * dz < -0.001;
     }
 
+    // Cada ~20 segundos embiste al jugador y lo lanza por los aires al atropellarlo
+    private class EmbestirGoal extends Goal {
+        private Player objetivo;
+        private int duracionMax;
+        private int siguienteEmbestida = 100; // Primera embestida a los 5s de aparecer
+        private boolean atropellado;
+
+        EmbestirGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (tickCount < siguienteEmbestida) return false;
+            objetivo = level().getNearestPlayer(TanquetaEntity.this, 30.0);
+            return objetivo != null && objetivo.isAlive() && !objetivo.isSpectator();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !atropellado && objetivo != null && objetivo.isAlive() && duracionMax > 0;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            duracionMax = 120; // Máximo 6 segundos persiguiendo
+            atropellado = false;
+            level().playSound(null, blockPosition(), ModSounds.TANK_HIT, SoundSource.HOSTILE, 1.0F, 1.4F);
+        }
+
+        @Override
+        public void tick() {
+            duracionMax--;
+
+            getLookControl().setLookAt(objetivo, 30.0F, 30.0F);
+            getNavigation().moveTo(objetivo, 1.6);
+            getMoveControl().setWantedPosition(objetivo.getX(), objetivo.getY(), objetivo.getZ(), 1.6);
+
+            if (getBoundingBox().inflate(0.6).intersects(objetivo.getBoundingBox())) {
+                atropellado = true;
+
+                double dx = objetivo.getX() - getX();
+                double dz = objetivo.getZ() - getZ();
+                double dist = Math.sqrt(dx * dx + dz * dz);
+                if (dist > 0.001) {
+                    dx /= dist;
+                    dz /= dist;
+                } else {
+                    float yaw = getYRot() * Mth.DEG_TO_RAD;
+                    dx = -Mth.sin(yaw);
+                    dz = Mth.cos(yaw);
+                }
+
+                // 1. Aplica el daño primero (en Supervivencia/Aventura)
+                if (level() instanceof ServerLevel serverLevel) {
+                    objetivo.hurtServer(serverLevel, damageSources().mobAttack(TanquetaEntity.this), 6.0F);
+                    serverLevel.playSound(
+                            null,
+                            blockPosition(),
+                            ModSounds.TANK_HIT,
+                            SoundSource.HOSTILE,
+                            1.0F,
+                            0.7F
+                    );
+                }
+
+                // 2. Lanza al jugador por los aires y sincroniza su velocidad con el cliente
+                objetivo.setDeltaMovement(dx * 1.6, 1.05, dz * 1.6);
+                if (objetivo instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+                }
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+            siguienteEmbestida = tickCount + 400; // Cooldown de 20 segundos
+        }
+    }
+
     // Cada cierto tiempo se acerca al jugador y se detiene a unos 7 bloques
     private class AcercarseGoal extends Goal {
         private Player jugador;
@@ -168,7 +256,7 @@ public class TanquetaEntity extends PathfinderMob {
 
         @Override
         public void start() {
-            tiempo = 100; // máximo de intentos (la meta se actualiza cada 2 ticks)
+            tiempo = 100;
         }
 
         @Override
@@ -181,7 +269,7 @@ public class TanquetaEntity extends PathfinderMob {
         @Override
         public void stop() {
             getNavigation().stop();
-            siguiente = tickCount + 200 + getRandom().nextInt(300); // 10 a 25 segundos
+            siguiente = tickCount + 200 + getRandom().nextInt(300);
         }
     }
 
